@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rekap Jersey Lari BROW</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161616);--ink:light-dark(#111,#f3f3f3);--dim:light-dark(#5c5c5c,#adadad);--line:light-dark(#dcdcdc,#3a3a3a);--soft:light-dark(#f3f3f3,#222);--A:light-dark(#d92d2d,#ec4b4b);--B:light-dark(#1f9d4d,#35b765);--C:#f2b90f;--U:light-dark(#1f5fd6,#4a86f5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:28px}p{margin:0}.dim{color:var(--dim)}
+.wrap{max-width:1200px;margin:auto;padding-inline:20px}
+button,input,select{font:inherit;color:inherit}
+button,.btn{min-height:44px;padding:0 16px;border:1.5px solid var(--ink);background:var(--bg);border-radius:6px;font-weight:600;cursor:pointer}
+button.main{background:var(--ink);color:var(--bg)}button:disabled{opacity:.45;cursor:default}
+input,select{width:100%;min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg)}
+:focus-visible{outline:3px solid var(--U);outline-offset:2px}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;flex:none}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+section{padding-block:28px 48px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:#111;color:#fff;border-bottom:1px solid var(--line)}
+header .wrap{padding-top:22px}header h1{font-size:38px}
+#ev{background:none;border:0;padding:0;min-height:32px;color:#d5d5d5;font-weight:400;text-align:left;text-decoration:underline;text-underline-offset:3px}
+nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
+nav a{flex:none;color:#d5d5d5;text-decoration:none;font-weight:600;padding:11px 14px;border-radius:6px 6px 0 0}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+#info{padding-block:12px;background:var(--soft)}
+</style>
+<header><div class="wrap"><h1>BROW Sportwear: rekap jersey lari</h1><button id="ev">Isi nama event</button>
+<nav aria-label="Menu"><a href="#rekap">Rekap ukuran</a><a href="#produksi">Produksi</a><a href="#peserta">Peserta</a><a href="#cek">Cek data <span id="ncek"></span></a><a href="#unggah">Unggah Excel</a><a href="#rekap" id="keluar" hidden>Keluar</a></nav></div></header>
+<div id="masuk" hidden><form id="fms"><h2>Masuk</h2><label id="lurl">Alamat server Apps Script (berakhiran /exec)<input id="murl" type="url" autocomplete="off"></label><label>Nama pengguna<input id="mn" autocomplete="username" required></label><label>PIN<input id="mp" type="password" inputmode="numeric" autocomplete="current-password" required></label><button class="main" type="submit">Masuk</button><p id="me" class="lebih" role="alert"></p></form></div>
+<div id="info" role="status"><div class="wrap" id="infot">Memuat data peserta…</div></div>
+
+<style>
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:26px}.kpi .num{font-size:52px}
+.rak{display:grid;grid-template-columns:5fr 6fr;gap:28px;background:var(--soft);margin-inline:-20px;padding:20px}
+.rak h2{font-size:22px;margin-bottom:8px}.rak>div>div{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px;align-items:end}
+.js{border:0;background:none;padding:4px 0;text-align:center;min-height:0;font-weight:500;font-size:14px}.js svg{display:block;margin:auto;overflow:visible}
+.js .num{display:block;font-size:30px;margin-top:6px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 20px;margin:14px 0 30px;font-size:15px}
+#mat{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#mat th,#mat td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--line)}#mat th:first-child{text-align:left}
+#mat .sum{background:var(--soft);font-weight:600}#mat td:last-child,#mat .t{font-weight:700}
+.act{margin:22px 0}.act label{grid-template-columns:auto 84px;align-items:center;gap:10px;font-size:16px}
+@media(max-width:820px){.kpi{grid-template-columns:1fr 1fr}.rak{grid-template-columns:1fr}.kpi .num{font-size:44px}}
+@media(max-width:600px){header h1{font-size:30px}#mat{font-size:14px}#mat .kn{display:none}}
+</style>
+<section id="s-rekap" class="wrap" hidden>
+<div class="kpi" id="kpi"></div><div class="rak" id="rak"></div><div class="leg" id="leg"></div>
+<h2>Jumlah per ukuran dan kategori</h2>
+<div class="bar act"><label>Cadangan produksi (%)<input id="cad" type="number" min="0" max="50" inputmode="numeric"></label><button id="xls" class="main" hidden>Unduh Excel</button><button id="salin">Salin rekap untuk WA</button></div>
+<table id="mat"></table><p class="dim" id="catcad" style="margin-top:10px"></p>
+</section>
+
+<style>
+.flt{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end;margin-bottom:14px}
+.ls{list-style:none;margin:0;padding:0}.ls button{display:grid;grid-template-columns:90px 2fr 1.2fr 1.1fr 1.3fr;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 4px;font-weight:400;align-items:center}
+.ls button:hover{background:var(--soft)}.ls b{font-weight:600;overflow-wrap:anywhere}
+.ls .batal{text-decoration:line-through;opacity:.6}
+@media(max-width:760px){.flt{grid-template-columns:1fr 1fr}.flt label:first-child{grid-column:1/-1}.ls button{grid-template-columns:72px 1fr auto;gap:2px 10px}.ls .k,.ls .w{grid-column:2/-1;font-size:14px;color:var(--dim)}.ls .u{grid-row:1;grid-column:3}}
+</style>
+<style>
+#s-produksi h2{margin:30px 0 8px}#s-produksi .act{margin-top:0}#s-produksi .rak h2{margin-top:0}body.luar header .wrap{padding-bottom:22px}
+#pt{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}#pt th,#pt td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}#pt th:first-child{text-align:left}
+#pt .sum{background:var(--soft);font-weight:700}#pt .ss{font-weight:700}#pt small{display:block;font-weight:400;color:var(--dim)}
+.lebih{color:var(--A)}
+.ct{display:grid;grid-template-columns:minmax(0,1.6fr) 110px 150px auto;gap:10px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.ct .num{font-size:30px}
+@media(max-width:760px){.ct{grid-template-columns:minmax(0,1fr) auto}.ct .bar{grid-column:1/-1}}
+#qs{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}#qs label{grid-template-columns:minmax(0,1fr) 78px;align-items:center}#qs small{display:block;color:var(--dim);font-weight:400}
+@media(max-width:460px){#qs{grid-template-columns:1fr}}
+.x{position:sticky;top:0;display:block;margin:-8px -8px -36px auto;width:44px;padding:0;z-index:2}
+#muat{position:fixed;inset:0;background:#000a;backdrop-filter:blur(4px);display:grid;place-items:center;z-index:8}#muat div{background:#1b1b1b;color:#fff;border-radius:14px;padding:24px 30px;display:grid;justify-items:center;gap:14px}
+#muat i{width:38px;height:38px;border-radius:50%;border:4px solid #444;border-top-color:#c6f135;animation:pt .8s linear infinite}@keyframes pt{to{transform:rotate(1turn)}}
+#masuk{max-width:380px;margin:auto;padding:40px 20px}#masuk form{display:grid;gap:14px}
+</style>
+<section id="s-produksi" class="wrap" hidden>
+<div class="kpi" id="pk"></div><div class="rak" id="pr"></div><p class="dim" style="margin:10px 0 0">Angka di bawah jersey adalah sisa yang belum masuk cetakan. Jersey terisi sesuai bagian yang sudah masuk cetakan.</p>
+<h2>Cetakan</h2><div class="bar act"><button id="tc" class="main">Tambah cetakan</button></div><div id="cl"></div>
+<h2>Rekap produksi</h2><div class="scroll" style="overflow-x:auto"><table id="pt"></table></div><p class="dim" id="pn" style="margin-top:10px"></p>
+</section>
+
+<section id="s-peserta" class="wrap" hidden>
+<div class="flt"><label>Cari nama, no. reg, WA, email<input id="q" type="search"></label><label>Kategori<select id="fk"></select></label><label>Ukuran<select id="fu"></select></label><button id="baru" class="main">Tambah peserta</button></div>
+<p class="dim" id="jml"></p><ul class="ls" id="daftar"></ul><button id="lagi" style="margin-top:16px">Tampilkan 100 lagi</button>
+</section>
+
+<style>
+.ck{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+#s-cek h2{margin:34px 0 6px}#s-cek h2:first-child{margin-top:0}.ck .bar{gap:8px}
+@media(max-width:600px){.ck{grid-template-columns:1fr}}
+</style>
+<section id="s-cek" class="wrap" hidden></section>
+
+<style>
+#drop{display:grid;place-items:center;gap:12px;text-align:center;border:2px dashed var(--ink);border-radius:10px;padding:44px 20px;margin:16px 0}#drop.on{background:var(--soft)}
+#hasil li{padding:7px 0;border-bottom:1px solid var(--line)}#hasil ul{list-style:none;padding:0;margin:10px 0 20px}#hasil h2{margin-top:26px;font-size:22px}
+</style>
+<section id="s-unggah" class="wrap" hidden>
+<h2>Unggah file pendaftaran terbaru</h2><p class="dim">Boleh beberapa file sekaligus. Data dibandingkan dulu, baru disimpan setelah Anda setujui. Perbaikan yang dibuat di aplikasi tetap dipakai selama isi file untuk peserta itu tidak berubah.</p>
+<div id="drop"><p>Tarik file .xlsx ke sini, atau</p><button id="pilih" class="main">Pilih file</button><input id="file" type="file" accept=".xlsx,.xls,.csv" multiple hidden></div><div id="hasil" aria-live="polite"></div>
+</section>
+
+<style>
+dialog{border:0;border-radius:12px;padding:22px;width:min(520px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
+dialog form{display:grid;gap:13px}dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+footer{border-top:1px solid var(--line);padding-block:16px 30px;font-size:14px;color:var(--dim)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:8px;z-index:9;max-width:92vw}
+</style>
+<dialog id="dlg"><button class="x" type="button" data-x aria-label="Tutup">✕</button><form id="fm"><h2 id="dj"></h2><p id="dm" class="dim"></p>
+<div class="two"><label>Kategori<select id="ik"></select></label><label>Ukuran jersey<select id="iu"></select></label></div>
+<label>Nama<input id="in" required></label><label>Nomor WA<input id="iw" inputmode="tel"></label><label>Email<input id="ie"></label><label>Catatan<input id="ic"></label>
+<label style="grid-template-columns:22px 1fr;align-items:center"><input id="ib" type="checkbox" style="min-height:22px"><span>Batal ikut (tidak dihitung di rekap)</span></label>
+<div class="bar"><button class="main" type="submit">Simpan</button></div></form></dialog>
+<dialog id="dct"><button class="x" type="button" data-x aria-label="Tutup">✕</button><form id="fct"><h2 id="ctj"></h2>
+<label>Nama cetakan<input id="ctn" maxlength="40" required></label><div class="two"><label>Tanggal<input id="ctt" type="date" required></label><label>Status<select id="cts"><option value="rencana">Rencana</option><option value="proses">Proses</option><option value="selesai">Selesai</option></select></label></div>
+<div class="bar"><button type="button" id="cta">Isi semua sisa</button><button type="button" id="ctk">Kosongkan</button></div><div id="qs"></div><p id="ctw" role="status"></p>
+<label>Catatan<input id="ctc" maxlength="200"></label>
+<div class="bar"><button class="main" type="submit">Simpan cetakan</button><button type="button" id="cth">Hapus</button></div></form></dialog>
+<div id="muat" hidden role="status"><div><i></i><span id="muatt"></span></div></div>
+<dialog id="dev"><button class="x" type="button" data-x aria-label="Tutup">✕</button><form id="fev"><h2>Nama event</h2><label>Nama event dan tanggal<input id="iev" maxlength="90"></label><div class="bar"><button class="main" type="submit">Simpan</button></div></form></dialog>
+<footer><div class="wrap">Versi 1.1. Berisi nomor WA dan email peserta, bagikan hanya ke tim yang perlu.</div></footer>
+<div id="toast" role="status" hidden></div>
+
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KAT={A:['Merah','3–6 tahun'],B:['Hijau','7–9 tahun'],C:['Kuning','10–12 tahun'],U:['Biru','Umum']},KS=Object.keys(KAT);
+const UK=['XS Anak','S Anak','M Anak','L Anak','XL Anak','XS Dewasa','S Dewasa','M Dewasa','L Dewasa','XL Dewasa','XXL Dewasa','3XL Dewasa','4XL Dewasa','5XL Dewasa'],TJ='Tanpa Jersey';
+const WAJAR={A:[0,4],B:[1,5],C:[2,7],U:[5,99]}; // rentang ukuran yang wajar per kategori
+const SERVER=''; // alamat /exec Apps Script, dipakai saat halaman ini menjadi website
+const WEB=!self.claude?.use;let simpan=null,C=[],cedit=null,dl=null,blok={},P=[],siap=false,set={},batas=100,edit=null,imp=null;
+const EV='event/e1',dot=k=>`<span class="dot" style="background:var(--${k})"></span>`,kn=k=>`${KAT[k][0]}, ${KAT[k][1].toLowerCase()}`;
+const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,4000)};
+const info=t=>{$('infot').textContent=t||'';$('info').hidden=!t};
+
+// ---- merapikan isi file
+const rapi=s=>String(s??'').replace(/\s+/g,' ').trim();
+const nWa=v=>{const s=rapi(v);if(!s||/@/.test(s))return s;const d=s.replace(/\D/g,'');if(!d)return s;if(d.startsWith('62'))return'0'+d.slice(2);if(s[0]==='+')return'+'+d;return d[0]==='8'?'0'+d:d};
+const nUk=v=>{const s=rapi(v).toLowerCase();if(!s)return'';if(/tanpa/.test(s))return TJ;const c=s.replace(/^2xl/,'xxl').replace(/^xxxl/,'3xl');return UK.find(u=>u.toLowerCase()===c)||rapi(v)};
+const nReg=v=>{const m=rapi(v).toUpperCase().match(/^([ABCU])(T?)(\d{3,5})$/);return m&&{id:m[1]+m[3].padStart(4,'0'),k:m[1],r:m[0]}};
+const blk=id=>id[0]+Math.floor(+id.slice(1)/100);
+
+// ---- pemeriksaan
+function masalah(p,wn){const a=[];
+ if(!/^08\d{8,11}$/.test(p.w))a.push(p.w?`Nomor WA tidak wajar: ${p.w}`:'Nomor WA kosong');
+ if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(p.e))a.push(p.e?`Email salah tulis: ${p.e}`:'Email kosong');
+ const i=UK.indexOf(p.u);if(p.u!==TJ){if(i<0)a.push(p.u?`Ukuran tidak dikenal: ${p.u}`:'Ukuran kosong');else if(i<WAJAR[p.k][0]||i>WAJAR[p.k][1])a.push(`Ukuran ${p.u} tidak lazim untuk ${KAT[p.k][1].toLowerCase()}`)}
+ if(wn[p.n.toLowerCase()]>1)a.push('Nama terdaftar lebih dari sekali');
+ if(p.c)a.push(`Catatan: ${p.c}`);return a}
+function susun(){P=[];for(const b of Object.values(blok))for(const[id,r]of Object.entries(b.rows||{}))if(r)P.push({id,k:id[0],r:id,n:'',w:'',e:'',u:'',c:'',...r});
+ P.sort((a,b)=>a.id<b.id?-1:1);const wn={};for(const p of P)if(!p.b)wn[p.n.toLowerCase()]=(wn[p.n.toLowerCase()]||0)+1;
+ for(const p of P){p.m=p.b?[]:masalah(p,wn);p.t=p.m.join('|');p.cek=p.m.length&&p.ok!==p.t}}
+function hitung(){const h={},tj={};let n=0;for(const p of P)if(!p.b){n++;if(p.u===TJ)tj[p.k]=(tj[p.k]||0)+1;else{const u=UK.includes(p.u)?p.u:'Belum jelas';h[u]??={};h[u][p.k]=(h[u][p.k]||0)+1}}
+ const us=[...UK.slice(0,11),...UK.slice(11).filter(u=>h[u]),...(h['Belum jelas']?['Belum jelas']:[])];
+ const tot=o=>KS.reduce((s,k)=>s+(o?.[k]||0),0),rows=us.map(u=>({u,...h[u],t:tot(h[u])}));return{n,rows,tj:{u:TJ,...tj,t:tot(tj)},jer:rows.reduce((s,r)=>s+r.t,0)}}
+const cad=()=>Math.min(50,Math.max(0,+set.cad||0)),plus=t=>Math.ceil(+(t*(100+cad())/100).toFixed(6));
+
+// ---- tampilan
+function jersey(r,i,g,n,pre='g'){const id=pre+r.u.replace(/\W/g,'');return`<button class="js" data-u="${esc(r.u)}" aria-label="${esc(r.u)}: ${n}, lihat peserta"><svg viewBox="8 6 84 90" width="${50+i*7}%"><defs><linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0">${g}</linearGradient></defs><path d="M35 8 10 22l8 21 11-5v56h42V38l11 5 8-21L65 8Q50 24 35 8Z" fill="${g?`url(#${id})`:'none'}" stroke="var(--ink)" stroke-width="1.5"/></svg><span class="num">${n}</span>${esc(r.u.split(' ')[0])}</button>`}
+function rekap(){const H=hitung(),nc=P.filter(p=>p.cek).length;
+ $('ncek').textContent=nc?`(${nc})`:'';
+ $('kpi').innerHTML=[[H.jer,'jersey dibuat'],[H.n,'peserta'],[H.tj.t,'tanpa jersey'],[nc,'perlu dicek']].map(([a,b])=>`<div><div class="num">${a}</div>${b}</div>`).join('');
+ const gbr=(r,i)=>{let y=0;const g=KS.filter(k=>r[k]).map(k=>{const a=y;y+=r[k]/r.t*100;return`<stop offset="${a}%" stop-color="var(--${k})"/><stop offset="${y}%" stop-color="var(--${k})"/>`}).join('');
+  return jersey(r,i,g,r.t)};
+ $('rak').innerHTML=['Anak','Dewasa'].map(g=>{const a=H.rows.filter(r=>r.u.endsWith(g));return`<div><h2>${g}: ${a.reduce((s,r)=>s+r.t,0)}</h2><div style="--n:${a.length}">${a.map(gbr).join('')}</div></div>`}).join('');
+ $('leg').innerHTML=KS.map(k=>`<span>${dot(k)}${kn(k)}: <b>${P.filter(p=>p.k===k&&!p.b).length}</b> peserta</span>`).join('');
+ const c=cad(),td=r=>KS.map(k=>`<td>${r[k]||'–'}</td>`).join('')+`<td>${r.t}</td>`;
+ const tot={u:'Total jersey',t:H.jer};KS.forEach(k=>tot[k]=H.rows.reduce((s,r)=>s+(r[k]||0),0));const pr=H.rows.reduce((s,r)=>s+plus(r.t),0);
+ $('mat').innerHTML=`<thead><tr><th>Ukuran</th>${KS.map(k=>`<th>${dot(k)}<span class="kn">${KAT[k][0]}</span></th>`).join('')}<th>Total</th>${c?'<th>Dibuat</th>':''}</tr></thead><tbody>${H.rows.map(r=>`<tr><th>${esc(r.u)}</th>${td(r)}${c?`<td>${plus(r.t)}</td>`:''}</tr>`).join('')}<tr class="sum"><th>Total jersey</th>${td(tot)}${c?`<td>${pr}</td>`:''}</tr><tr><th>${TJ}</th>${td(H.tj)}${c?'<td></td>':''}</tr></tbody>`;
+ $('catcad').textContent=c?`Kolom Dibuat sudah termasuk cadangan ${c}% per ukuran, dibulatkan ke atas.`:'';
+ if(document.activeElement!==$('cad'))$('cad').value=c;$('ev').textContent=set.nama||'Isi nama event'}
+const cocok=()=>{const q=$('q').value.toLowerCase().trim(),k=$('fk').value,u=$('fu').value,qw=/^[\d+\s-]{4,}$/.test(q)?nWa(q):'';return P.filter(p=>(!k||p.k===k)&&(!u||p.u===u)&&(!q||[p.id,p.r,p.n,p.w,p.e].some(x=>x.toLowerCase().includes(q))||qw&&p.w.includes(qw)))};
+function daftar(){const a=cocok();$('jml').textContent=`${a.length} peserta`;
+ $('daftar').innerHTML=a.slice(0,batas).map(p=>`<li><button data-id="${p.id}" class="${p.b?'batal':''}"><span>${esc(p.r)}</span><b>${esc(p.n)}</b><span class="k">${dot(p.k)}${kn(p.k)}</span><span class="u">${esc(p.u||'Kosong')}</span><span class="w">${esc(p.w)}</span></button></li>`).join('');$('lagi').hidden=a.length<=batas}
+function cek(){const a=P.filter(p=>p.cek),g={};for(const p of P)if(!p.b&&/^08\d{8,}/.test(p.w))(g[p.w]??=[]).push(p);
+ const w=Object.entries(g).filter(x=>x[1].length>1).sort((x,y)=>y[1].length-x[1].length);
+ const uk=a.filter(p=>/Ukuran/.test(p.t)),ln=a.filter(p=>!/Ukuran/.test(p.t));
+ const it=p=>`<div class="ck"><div><b>${esc(p.r)} ${esc(p.n)}</b><div class="dim">${p.m.map(esc).join('<br>')}</div></div><div class="bar"><button data-id="${p.id}">Perbaiki</button><button data-ok="${p.id}">Sudah benar</button></div></div>`;
+ $('s-cek').innerHTML=`<h2>Ukuran perlu dipastikan: ${uk.length}</h2><p class="dim">Ukuran di luar rentang yang lazim untuk kelompok umurnya. Pastikan sebelum potong kain.</p>${uk.map(it).join('')||'<p>Tidak ada.</p>'}
+ <h2>Kontak dan catatan: ${ln.length}</h2>${ln.map(it).join('')||'<p>Tidak ada.</p>'}
+ <h2>Satu nomor WA untuk beberapa peserta: ${w.length}</h2><p class="dim">Biasanya keluarga atau didaftarkan komunitas, jadi tidak dihitung sebagai masalah.</p>${w.map(([n,x])=>`<div class="ck"><div><b>${esc(n)}: ${x.length} peserta</b><div class="dim">${x.map(p=>`${esc(p.r)} ${esc(p.n)} (${esc(p.u)})`).join('<br>')}</div></div></div>`).join('')}`}
+const tab=()=>{const h=location.hash.slice(1);return['rekap','produksi','peserta','cek','unggah'].includes(h)?h:'rekap'};
+function gambar(){const t=tab();for(const x of['rekap','produksi','peserta','cek','unggah'])$('s-'+x).hidden=!siap||x!==t;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+t&&a.id!=='keluar'?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(!siap)return;rekap();if(t==='produksi')produksi();if(t==='peserta')daftar();if(t==='cek')cek()}
+addEventListener('hashchange',()=>{gambar();scrollTo(0,0)});
+
+// ---- simpan: di claude.ai memakai database halaman, di website memakai Google Sheets lewat Apps Script
+const muat=t=>{$('muatt').textContent=t||'';$('muat').hidden=!t};
+const kerja=async(t,f)=>{muat(t);try{return await f()}finally{muat('')}};
+const jalurDb=db=>{const antre={},gab=async(d,v)=>{const s=await d.get();return s.exists?d.update(v):d.set(v)};return{
+ async tulis(ubah){const per={};for(const[id,v]of Object.entries(ubah))(per[blk(id)]??={})[id]=v;
+  for(const[b,rows]of Object.entries(per)){const p=(antre[b]||Promise.resolve()).catch(()=>{}).then(()=>gab(db.doc(`${EV}/blok/${b}`),{rows}));antre[b]=p;await p}},
+ setelan:v=>gab(db.doc(EV),v),cetak:(id,v)=>v?db.doc(`${EV}/cetak/${id}`).set(v):db.doc(`${EV}/cetak/${id}`).delete()}};
+const ls={get:k=>{try{return localStorage.getItem(k)||''}catch{return''}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}}};
+let tok=WEB?ls.get('brow_tok'):'',rev='';const alamat=()=>SERVER||ls.get('brow_url');
+async function api(aksi,isi={}){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),45000);try{
+ const j=await(await fetch(alamat(),{method:'POST',signal:ctl.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({aksi,token:tok,...isi})})).json();
+ if(!j.ok){if(j.kode==='masuk'&&aksi!=='masuk')formMasuk(j.pesan);throw Object.assign(new Error(j.pesan),{pesan:j.pesan})}
+ if(j.data){rev=j.data.rev;blok={semua:{rows:j.data.peserta}};set=j.data.setelan;C=urutC(Object.entries(j.data.cetak).map(([id,v])=>({id,...v})));siap=true;susun();info(P.length?'':KOSONG);gambar()}return j}finally{clearTimeout(t)}}
+const jalurWeb={tulis:ubah=>api('tulis',{ubah}),setelan:v=>api('setelan',{v}),cetak:(id,v)=>api('cetak',{id,v:v||null})};
+const KOSONG='Belum ada peserta. Buka Unggah Excel untuk memasukkan file pendaftaran.';
+function formMasuk(p){tok='';ls.set('brow_tok','');siap=false;blok={};P=[];C=[];document.querySelectorAll('dialog[open]').forEach(d=>d.close());gambar();info('');$('masuk').hidden=false;document.body.classList.add('luar');document.querySelector('nav').hidden=true;$('ev').hidden=true;$('lurl').hidden=!!SERVER;$('murl').value=ls.get('brow_url');$('me').textContent=p||''}
+async function bukaWeb(){$('masuk').hidden=true;document.body.classList.remove('luar');document.querySelector('nav').hidden=false;$('ev').hidden=false;$('keluar').hidden=false;try{await kerja('Memuat data peserta…',()=>api('ambil'))}catch(e){if(tok)info('Data belum bisa dijangkau. Periksa internet lalu muat ulang halaman.')}}
+$('fms').onsubmit=async e=>{e.preventDefault();$('me').textContent='';if(!SERVER){const u=$('murl').value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u))return $('me').textContent='Alamat server harus berakhiran /exec.';ls.set('brow_url',u)}
+ try{const j=await kerja('Memeriksa PIN…',()=>api('masuk',{nama:$('mn').value,pin:$('mp').value}));$('mp').value='';tok=j.token;ls.set('brow_tok',tok);bukaWeb()}catch(x){$('me').textContent=x.pesan||'Server tidak bisa dihubungi.'}};
+$('keluar').onclick=e=>{e.preventDefault();api('keluar').catch(()=>{});formMasuk('')};
+if(WEB){const segar=()=>{if(tok&&siap&&!document.hidden&&!document.querySelector('dialog[open]')&&$('muat').hidden)api('ambil',{rev}).catch(()=>{})};setInterval(segar,60000);addEventListener('focus',segar)}
+const gagal=e=>toast(e?.pesan?e.pesan:e?.code==='invalid_argument'?'Akun ini hanya bisa melihat, tidak bisa menyimpan.':'Gagal menyimpan. Coba lagi.');
+
+// ---- produksi
+const urutC=a=>a.sort((x,y)=>x.tgl<y.tgl?-1:x.tgl>y.tgl?1:x.id<y.id?-1:1),jml=c=>Object.values(c.q||{}).reduce((s,n)=>s+n,0),hr=t=>{const[y,m,d]=t.split('-');return new Date(y,m-1,d).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})};
+const ST={rencana:'Rencana',proses:'Proses',selesai:'Selesai'};
+function butuh(kecuali){const m={};for(const r of hitung().rows)if(r.u!=='Belum jelas')m[r.u]={u:r.u,b:plus(r.t),c:0};
+ for(const c of C)if(c.id!==kecuali)for(const[u,n]of Object.entries(c.q||{})){m[u]??={u,b:0,c:0};m[u].c+=n}
+ return Object.values(m).sort((a,b)=>UK.indexOf(a.u)-UK.indexOf(b.u)).map(r=>({...r,s:r.b-r.c}))}
+function produksi(){const R=butuh(),sum=k=>R.reduce((s,r)=>s+r[k],0),sisa=R.reduce((s,r)=>s+Math.max(0,r.s),0),lebih=R.reduce((s,r)=>s+Math.max(0,-r.s),0),sel=C.filter(c=>c.st==='selesai').reduce((s,c)=>s+jml(c),0),bj=hitung().rows.find(r=>r.u==='Belum jelas')?.t||0;
+ $('pk').innerHTML=[[sisa,'sisa belum dicetak'],[sum('b'),cad()?`kebutuhan, termasuk cadangan ${cad()}%`:'kebutuhan jersey'],[sum('c'),'sudah masuk cetakan'],[sel,'sudah selesai']].map(([a,b])=>`<div><div class="num">${a}</div>${b}</div>`).join('');
+ $('pr').innerHTML=['Anak','Dewasa'].map(g=>{const a=R.filter(r=>r.u.endsWith(g));return`<div><h2>${g}: sisa ${a.reduce((s,r)=>s+Math.max(0,r.s),0)}</h2><div style="--n:${a.length}">${a.map((r,i)=>{const p=r.b?Math.min(100,r.c/r.b*100):r.c?100:0;return jersey(r,i,`<stop offset="${p}%" stop-color="var(--B)"/><stop offset="${p}%" stop-color="var(--bg)"/>`,Math.max(0,r.s),'p')}).join('')}</div></div>`}).join('');
+ $('cl').innerHTML=C.map(c=>`<div class="ct"><div><b>${esc(c.nama)}</b><div class="dim">${esc(hr(c.tgl))}${c.cat?'. '+esc(c.cat):''}</div></div><div><span class="num">${jml(c)}</span> pcs</div><select data-st="${esc(c.id)}" aria-label="Status ${esc(c.nama)}">${opsi(Object.entries(ST),c.st)}</select><div class="bar"><button data-ce="${esc(c.id)}">Ubah</button><button data-cw="${esc(c.id)}">Salin untuk WA</button>${dl?`<button data-cx="${esc(c.id)}">Excel</button>`:''}</div></div>`).join('')||'<p>Belum ada cetakan. Tekan Tambah cetakan untuk mengisi jumlah per ukuran.</p>';
+ const ss=r=>r.s<0?`<td class="ss lebih">lebih ${-r.s}</td>`:`<td class="ss">${r.s}</td>`;
+ $('pt').innerHTML=`<thead><tr><th>Ukuran</th><th>Kebutuhan</th><th>Sisa</th>${C.map(c=>`<th>${esc(c.nama)}<small>${esc(hr(c.tgl))}</small></th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr><th>${esc(r.u)}</th><td>${r.b}</td>${ss(r)}${C.map(c=>`<td>${c.q?.[r.u]||'–'}</td>`).join('')}</tr>`).join('')}<tr class="sum"><th>Total</th><td>${sum('b')}</td><td>${sisa}</td>${C.map(c=>`<td>${jml(c)}</td>`).join('')}</tr></tbody>`;
+ $('pn').textContent=['Sisa sudah dikurangi semua cetakan, termasuk yang masih Rencana.',lebih?`Ada ${lebih} pcs lebih dari kebutuhan.`:'',bj?`${bj} peserta belum jelas ukurannya dan tidak dihitung di sini.`:''].filter(Boolean).join(' ')}
+const isiQ=()=>Object.fromEntries([...document.querySelectorAll('#qs input')].map(i=>[i.dataset.q,Math.max(0,Math.round(+i.value||0))]).filter(x=>x[1]));
+function cekQ(){const q=isiQ(),l=butuh(cedit).filter(r=>(q[r.u]||0)>Math.max(0,r.s));$('ctw').innerHTML=`<b>Total ${Object.values(q).reduce((a,b)=>a+b,0)} pcs.</b> ${l.length?`<span class="lebih">Melebihi sisa: ${l.map(r=>`${esc(r.u)} lebih ${q[r.u]-Math.max(0,r.s)}`).join(', ')}. Tetap bisa disimpan sebagai cadangan.</span>`:''}`}
+function bukaC(id,v){const c=C.find(x=>x.id===id);cedit=c?id:null;const o=v||c||{nama:`Cetakan ${C.length+1}`,tgl:tgl(),st:'rencana',q:{},cat:''};
+ $('ctj').textContent=c?`Ubah ${c.nama}`:'Tambah cetakan';$('ctn').value=o.nama;$('ctt').value=o.tgl;$('cts').value=o.st;$('ctc').value=o.cat||'';$('cth').hidden=!c;$('cth').textContent='Hapus';
+ $('qs').innerHTML=butuh(cedit).map(r=>`<label><span>${esc(r.u)}<small>sisa ${Math.max(0,r.s)}</small></span><input id="q-${r.u.replace(/\W/g,'')}" data-q="${esc(r.u)}" data-s="${Math.max(0,r.s)}" type="number" min="0" step="1" inputmode="numeric" value="${o.q?.[r.u]||''}"></label>`).join('');cekQ();if(!$('dct').open)$('dct').showModal()}
+const isiC=()=>({nama:rapi($('ctn').value),tgl:$('ctt').value,st:$('cts').value,q:isiQ(),cat:rapi($('ctc').value)});
+$('qs').oninput=cekQ;$('tc').onclick=()=>bukaC(null);
+$('cta').onclick=()=>{document.querySelectorAll('#qs input').forEach(i=>i.value=+i.dataset.s||'');cekQ()};$('ctk').onclick=()=>{document.querySelectorAll('#qs input').forEach(i=>i.value='');cekQ()};
+$('fct').onsubmit=async e=>{e.preventDefault();const v=isiC();if(!jml(v))return toast('Isi jumlah minimal satu ukuran.');const id=cedit||'c'+Date.now().toString(36);try{await kerja('Menyimpan cetakan…',()=>simpan.cetak(id,v));$('dct').close();toast('Cetakan tersimpan.')}catch(x){gagal(x)}};
+$('cth').onclick=async()=>{if($('cth').textContent==='Hapus')return $('cth').textContent='Yakin hapus cetakan ini?';try{await kerja('Menghapus cetakan…',()=>simpan.cetak(cedit,null));$('dct').close();toast('Cetakan dihapus.')}catch(x){gagal(x)}};
+const salin=async(t,p)=>{try{await navigator.clipboard.writeText(t);toast(p)}catch{toast('Browser menolak menyalin. Coba lagi.')}};
+$('cl').onchange=async e=>{const id=e.target.dataset.st,c=C.find(x=>x.id===id);if(!c)return;const{id:_,...v}=c;try{await kerja('Mengubah status…',()=>simpan.cetak(id,{...v,st:e.target.value}));toast('Status diubah.')}catch(x){produksi();gagal(x)}};
+$('cl').onclick=async e=>{const d=e.target.dataset,c=C.find(x=>x.id===(d.ce||d.cw||d.cx));if(!c)return;if(d.ce)return bukaC(c.id);const us=UK.filter(u=>c.q[u]);
+ if(d.cw)return salin([`*${c.nama}*${set.nama?`, ${set.nama}`:''}`,hr(c.tgl),...['Anak','Dewasa'].flatMap(g=>{const a=us.filter(u=>u.endsWith(g));return a.length?['',`*${g}*`,...a.map(u=>`${u.split(' ')[0]}: ${c.q[u]}`)]:[]}),'',`*Total: ${jml(c)} pcs*`,...(c.cat?[`Catatan: ${c.cat}`]:[])].join('\n'),'Cetakan tersalin, tinggal tempel di WA.');
+ try{const X=await XL(),wb=X.utils.book_new(),s=X.utils.aoa_to_sheet([[c.nama],[set.nama||'Jersey lari'],[hr(c.tgl)],[],['Ukuran','Jumlah (pcs)'],...us.map(u=>[u,c.q[u]]),['Total',{t:'n',v:jml(c),f:`SUM(B6:B${us.length+5})`}],...(c.cat?[[],['Catatan',c.cat]]:[])]);s['!cols']=[{wch:24},{wch:14}];X.utils.book_append_sheet(wb,s,'Cetakan');
+ await dl.save({filename:`${c.nama.replace(/[^\p{L}\p{N} ._-]/gu,'')||'Cetakan'} ${c.tgl}.xlsx`,data:X.write(wb,{type:'array',bookType:'xlsx'})})}catch(x){if(x?.code!=='declined')toast('Excel belum bisa diunduh. Coba lagi.')}};
+
+// ---- form peserta
+const opsi=(a,x)=>a.map(([v,t])=>`<option value="${esc(v)}"${v===x?' selected':''}>${esc(t)}</option>`).join('');
+$('fk').innerHTML=opsi([['','Semua'],...KS.map(k=>[k,kn(k)])]);$('fu').innerHTML=opsi([['','Semua'],...UK.slice(0,11).map(u=>[u,u]),[TJ,TJ],...UK.slice(11).map(u=>[u,u])]);
+$('ik').innerHTML=opsi(KS.map(k=>[k,kn(k)]));
+function buka(id,v){const p=P.find(x=>x.id===id);edit=p?id:null;const o=v||p||{k:$('fk').value||'U',u:'',n:'',w:'',e:'',c:''};
+ $('dj').textContent=p?p.r:'Peserta baru';$('dm').textContent=p?p.m.join('. '):'Nomor registrasi dibuat otomatis, lanjut dari nomor terakhir kategori.';
+ const us=[...UK,TJ];$('iu').innerHTML=opsi([...(us.includes(o.u)?[]:[[o.u,o.u||'Pilih ukuran']]),...us.map(u=>[u,u])],o.u);
+ $('ik').value=o.k;$('ik').disabled=!!p;$('in').value=o.n;$('iw').value=o.w;$('ie').value=o.e;$('ic').value=o.c;$('ib').checked=!!o.b;if(!$('dlg').open)$('dlg').showModal()}
+const isi=()=>({k:$('ik').value,n:rapi($('in').value),w:nWa($('iw').value),e:rapi($('ie').value),u:$('iu').value,c:rapi($('ic').value),b:$('ib').checked});
+$('fm').onsubmit=async e=>{e.preventDefault();const{k,...v}=isi();if(!v.u)return toast('Pilih ukuran dulu.');let id=edit;
+ if(id){const p=P.find(x=>x.id===id);if(!p.x&&!p.baru)v.x={n:p.n,w:p.w,e:p.e,u:p.u,c:p.c}}
+ else{const no=Math.max(0,...P.filter(p=>p.k===k).map(p=>+p.id.slice(1)))+1,s=String(no).padStart(4,'0');id=k+s;v.r=k+(v.u===TJ?'T':'')+s;v.baru=true}
+ try{await kerja('Menyimpan peserta…',()=>simpan.tulis({[id]:v}));$('dlg').close();toast('Tersimpan.')}catch(x){gagal(x)}};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());$('baru').onclick=()=>buka(null);
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-id],[data-ok],[data-u]');if(!b)return;
+ if(b.dataset.id)buka(b.dataset.id);
+ else if(b.dataset.ok){const p=P.find(x=>x.id===b.dataset.ok);b.disabled=true;try{await simpan.tulis({[p.id]:{ok:p.t}})}catch(x){b.disabled=false;gagal(x)}}
+ else{$('fu').value=b.dataset.u;$('fk').value='';$('q').value='';batas=100;location.hash='peserta'}});
+for(const i of['q','fk','fu'])$(i).oninput=()=>{batas=100;daftar()};$('lagi').onclick=()=>{batas+=100;daftar()};
+$('cad').onchange=async()=>{const c=Math.min(50,Math.max(0,Math.round(+$('cad').value||0)));$('cad').value=c;try{await simpan.setelan({cad:c})}catch(e){gagal(e)}};
+$('ev').onclick=()=>{if(!siap)return;$('iev').value=set.nama||'';$('dev').showModal()};
+$('fev').onsubmit=async e=>{e.preventDefault();try{await simpan.setelan({nama:rapi($('iev').value)});$('dev').close()}catch(x){gagal(x)}};
+
+// ---- Excel
+let xl;const XL=()=>xl??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(self.XLSX);s.onerror=()=>{xl=null;no()};document.head.append(s)});
+async function baca(files){imp=null;$('hasil').textContent='Membaca file…';const F={},lewat=[],ganda=[];
+ try{const X=await XL();for(const f of files){const wb=X.read(await f.arrayBuffer());let n=0;for(const s of wb.SheetNames){const R=X.utils.sheet_to_json(wb.Sheets[s],{header:1,raw:true,defval:''});
+  const h=R.findIndex(r=>r.some(c=>/^nama/i.test(rapi(c))));if(h<0)continue;const kol=re=>R[h].findIndex(c=>re.test(rapi(c))),iN=kol(/^nama/i),iW=kol(/wa|telp|hp/i),iE=kol(/mail/i),iU=kol(/ukuran|size/i);let iR=kol(/reg/i);if(iR<0)iR=Math.max(0,iN-1);
+  const pakai=new Set([iR,iN,iW,iE,iU]);
+  for(const r of R.slice(h+1)){if(!rapi(r[iN]))continue;n++;const g=nReg(r[iR]);if(!g){lewat.push(`${rapi(r[iR])||'(tanpa nomor)'} ${rapi(r[iN])}`);continue}if(F[g.id])ganda.push(`${g.r} ${rapi(r[iN])}`);
+   F[g.id]={r:g.r,n:rapi(r[iN]),w:nWa(r[iW]),e:rapi(r[iE]),u:nUk(r[iU]),c:r.map((c,i)=>pakai.has(i)?'':rapi(c)).filter(Boolean).join('; ')}}}
+  if(!n)lewat.push(`${f.name}: tidak ada baris peserta`)}}catch(e){$('hasil').textContent='File tidak bisa dibaca. Pastikan formatnya .xlsx dan internet tersambung.';return}
+ const L=Object.fromEntries(P.map(p=>[p.id,p])),NM={n:'nama',w:'WA',e:'email',u:'ukuran',c:'catatan'},ubah={},baru=[],ganti=[];
+ for(const[id,f]of Object.entries(F)){const p=L[id];if(!p){ubah[id]=f;baru.push(`${f.r} ${f.n}, ${f.u||'ukuran kosong'}`);continue}
+  const dasar=p.x||p,v={},t=[];for(const k in NM)if(f[k]!==(dasar[k]||'')){if(f[k]!==p[k]){v[k]=f[k];t.push(`${NM[k]}: ${p[k]||'kosong'} → ${f[k]||'kosong'}`)}else v[k]=f[k]}
+  if(f.r!==p.r)v.r=f.r;if(p.baru)v.baru=false;if(Object.keys(v).length){if(p.x||p.baru)v.x={n:f.n,w:f.w,e:f.e,u:f.u,c:f.c};ubah[id]=v;if(t.length)ganti.push(`${f.r} ${p.n}: ${t.join(', ')}`)}}
+ const kf=new Set(Object.keys(F).map(i=>i[0])),hil=P.filter(p=>kf.has(p.k)&&!F[p.id]&&!p.b&&!p.baru).map(p=>`${p.r} ${p.n}`);
+ const bag=(j,a)=>a.length?`<h2>${j}: ${a.length}</h2><ul>${a.slice(0,40).map(x=>`<li>${esc(x)}</li>`).join('')}${a.length>40?`<li class="dim">dan ${a.length-40} lainnya</li>`:''}</ul>`:'';
+ imp=ubah;const n=Object.keys(ubah).length;
+ $('hasil').innerHTML=`<p><b>${Object.keys(F).length} peserta terbaca.</b> ${n?'':'Semua sudah sama dengan data di aplikasi.'}</p>${n?`<div class="bar" style="margin-top:12px"><button id="terap" class="main">Simpan ${baru.length} baru, ${ganti.length} berubah</button><button id="btl">Batal</button></div>`:''}${bag('Baris tidak dikenali, tidak ikut disimpan',lewat)}${bag('Nomor registrasi ganda di file, dipakai yang terakhir',ganda)}${bag('Berubah',ganti)}${bag('Peserta baru',baru)}${bag('Ada di aplikasi tetapi tidak ada di file (dibiarkan)',hil)}`}
+$('hasil').onclick=async e=>{if(e.target.id==='btl'){imp=null;$('hasil').textContent=''}if(e.target.id==='terap'&&imp){e.target.disabled=true;e.target.textContent='Menyimpan…';try{await kerja('Menyimpan data peserta…',()=>simpan.tulis(imp));imp=null;$('hasil').textContent='Tersimpan. Rekap sudah diperbarui.'}catch(x){e.target.disabled=false;e.target.textContent='Coba simpan lagi';gagal(x)}}};
+$('pilih').onclick=()=>$('file').click();$('file').onchange=async()=>{const f=[...$('file').files];if(f.length)await baca(f);$('file').value=''};
+for(const t of['dragover','dragleave','drop'])$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.toggle('on',t==='dragover');if(t==='drop'&&e.dataTransfer.files.length)baca([...e.dataTransfer.files])});
+const tgl=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
+$('xls').onclick=async()=>{try{const X=await XL(),H=hitung(),c=cad(),wb=X.utils.book_new(),add=(n,a,w)=>{const s=X.utils.aoa_to_sheet(a);s['!cols']=w.map(wch=>({wch}));X.utils.book_append_sheet(wb,s,n)};
+ const br=r=>[r.u,...KS.map(k=>r[k]||0),r.t],nr=H.rows.length,jm=[...KS.map(k=>H.rows.reduce((s,r)=>s+(r[k]||0),0)),H.jer,H.rows.reduce((s,r)=>s+plus(r.t),0)],F=(l,i)=>({t:'n',v:jm[i],f:`SUM(${l}4:${l}${nr+3})`});
+ add('Rekap Ukuran',[[set.nama||'Rekap jersey lari'],[`Per ${tgl()}`],['Ukuran',...KS.map(k=>`${KAT[k][0]} (${KAT[k][1]})`),'Total',`Dibuat (+${c}%)`],...H.rows.map(r=>[...br(r),plus(r.t)]),['Total jersey',...'BCDEFG'.split('').map(F)],[...br(H.tj)]],[16,18,18,20,14,10,16]);
+ const ps=a=>[['No.Reg','Nama','Kategori','Ukuran Jersey','Nomor WA','Email','Catatan','Status'],...a.map(p=>[p.r,p.n,KAT[p.k][0],p.u,p.w,p.e,p.c,p.b?'Batal':''])],W=[10,38,10,15,17,34,24,8];
+ add('Semua Peserta',ps(P),W);add('Urut Ukuran',ps(P.filter(p=>!p.b&&p.u!==TJ).sort((a,b)=>UK.indexOf(a.u)-UK.indexOf(b.u)||(a.id<b.id?-1:1))),W);
+ const R=butuh();add('Produksi',[['Ukuran','Kebutuhan',...C.map(c=>`${c.nama} (${hr(c.tgl)}, ${ST[c.st]})`),'Sisa'],...R.map(r=>[r.u,r.b,...C.map(c=>c.q[r.u]||0),r.s])],[16,12,...C.map(()=>28),8]);
+ add('Perlu Dicek',[['No.Reg','Nama','Masalah'],...P.filter(p=>p.cek).map(p=>[p.r,p.n,p.m.join('; ')])],[10,38,70]);
+ await dl.save({filename:`Rekap Jersey Lari ${tgl()}.xlsx`,data:X.write(wb,{type:'array',bookType:'xlsx'})})}catch(e){if(e?.code!=='declined')toast('Excel belum bisa diunduh. Coba lagi.')}};
+$('salin').onclick=async()=>{const H=hitung(),c=cad();const t=[`*${set.nama||'Rekap jersey lari'}* (${tgl()})`,...['Anak','Dewasa'].flatMap(g=>['',`*${g}*`,...H.rows.filter(r=>r.u.endsWith(g)&&r.t).map(r=>`${r.u.split(' ')[0]}: ${plus(r.t)}`)]),...H.rows.filter(r=>r.u==='Belum jelas').map(r=>`\nBelum jelas ukurannya: ${r.t}`),'',`*Total: ${H.rows.reduce((s,r)=>s+plus(r.t),0)} jersey*${c?` (termasuk cadangan ${c}%)`:''}`].join('\n');
+ salin(t,'Rekap tersalin, tinggal tempel di WA.')};
+
+// ---- mulai
+async function mulai(s){if(s?.q!=null){$('q').value=s.q;$('fk').value=s.k;$('fu').value=s.u}gambar();
+ if(WEB){dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}};$('xls').hidden=false;simpan=jalurWeb;return tok&&alamat()?bukaWeb():formMasuk('')}
+ claude.use('downloads').then(d=>{dl=d;$('xls').hidden=!d;gambar()});
+ const db=await claude.use('db');if(!db)return info('Data tidak bisa dibuka di tampilan ini. Buka halaman ini di claude.ai dengan akun pemilik.');
+ simpan=jalurDb(db);let tm=setTimeout(()=>info('Data belum bisa dijangkau. Periksa internet; halaman terus mencoba.'),10000),pulih=s?.d;
+ const err=()=>{clearTimeout(tm);info('Sambungan data terputus. Muat ulang halaman.')};
+ db.collection(EV+'/blok').onSnapshot(q=>{blok=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));if(!q.metadata.fromCache||q.docs.length){siap=true;susun()}
+  if(!q.metadata.fromCache){clearTimeout(tm);info(P.length?'':KOSONG)}gambar();if(siap&&pulih){pulih.c?bukaC(pulih.id,pulih.v):buka(pulih.id,pulih.v);pulih=null}},err);
+ db.collection(EV+'/cetak').onSnapshot(q=>{C=urutC(q.docs.map(d=>({id:d.id,...d.data()})));if(siap)gambar()},err);
+ db.doc(EV).onSnapshot(d=>{set=d.data()||{};if(siap)gambar()},err)}
+const hot=self.claude?.hot;hot?.snapshot?.(()=>({q:$('q').value,k:$('fk').value,u:$('fu').value,d:$('dlg').open?{id:edit,v:isi()}:$('dct').open?{c:1,id:cedit,v:isiC()}:null}));
+hot?.ready?hot.ready(mulai):mulai(hot?.data);
+}</script></body></html>
