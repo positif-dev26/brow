@@ -123,7 +123,7 @@ footer{border-top:1px solid var(--line);padding-block:16px 30px;font-size:14px;c
 <div class="bar"><button class="main" type="submit">Simpan cetakan</button><button type="button" id="cth">Hapus</button></div></form></dialog>
 <div id="muat" hidden role="status"><div><i></i><span id="muatt"></span></div></div>
 <dialog id="dev"><button class="x" type="button" data-x aria-label="Tutup">✕</button><form id="fev"><h2>Nama event</h2><label>Nama event dan tanggal<input id="iev" maxlength="90"></label><div class="bar"><button class="main" type="submit">Simpan</button></div></form></dialog>
-<footer><div class="wrap">Versi 1.1. Berisi nomor WA dan email peserta, bagikan hanya ke tim yang perlu.</div></footer>
+<footer><div class="wrap">Versi 1.2. Berisi nomor WA dan email peserta, bagikan hanya ke tim yang perlu.</div></footer>
 <div id="toast" role="status" hidden></div>
 
 <script>{
@@ -131,7 +131,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const KAT={A:['Merah','3–6 tahun'],B:['Hijau','7–9 tahun'],C:['Kuning','10–12 tahun'],U:['Biru','Umum']},KS=Object.keys(KAT);
 const UK=['XS Anak','S Anak','M Anak','L Anak','XL Anak','XS Dewasa','S Dewasa','M Dewasa','L Dewasa','XL Dewasa','XXL Dewasa','3XL Dewasa','4XL Dewasa','5XL Dewasa'],TJ='Tanpa Jersey';
 const WAJAR={A:[0,4],B:[1,5],C:[2,7],U:[5,99]}; // rentang ukuran yang wajar per kategori
-const SERVER=''; // alamat /exec Apps Script, dipakai saat halaman ini menjadi website
+const SERVER='https://script.google.com/macros/s/AKfycbyUTWIc0ShXVttNc1Nmjvw8L8POp4mx62fhplDJjTOxsrBljfAC2DkADLNJ73dJfh_0/exec'; // alamat /exec Apps Script, dipakai saat halaman ini menjadi website
 const WEB=!self.claude?.use;let simpan=null,C=[],cedit=null,dl=null,blok={},P=[],siap=false,set={},batas=100,edit=null,imp=null;
 const EV='event/e1',dot=k=>`<span class="dot" style="background:var(--${k})"></span>`,kn=k=>`${KAT[k][0]}, ${KAT[k][1].toLowerCase()}`;
 const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,4000)};
